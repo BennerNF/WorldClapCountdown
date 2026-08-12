@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Countdown</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: Arial, Helvetica, sans-serif;
+      background: #000;
+    }
+
+    #countdown {
+      width: 100vw;
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      background: #000;
+    }
+
+    .timer {
+      display: flex;
+      align-items: baseline;
+      justify-content: center;
+      gap: 10px;
+      font-weight: bold;
+      white-space: nowrap;
+    }
+
+    .unit {
+      display: flex;
+      align-items: baseline;
+    }
+
+    .number {
+      font-size: clamp(45px, 8vw, 140px);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .label {
+      margin-left: 5px;
+      font-size: clamp(14px, 1.8vw, 28px);
+      font-weight: normal;
+      opacity: 0.8;
+    }
+
+    .separator {
+      font-size: clamp(40px, 6vw, 100px);
+      line-height: 1;
+    }
+
+    /* Permanent red screen */
+    #redScreen {
+      display: none;
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      background: red;
+      z-index: 999999;
+    }
+
+    body.finished #redScreen {
+      display: block;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div id="countdown">
+    <div class="timer">
+
+      <div class="unit">
+        <span class="number" id="days">00</span>
+        <span class="label">days</span>
+      </div>
+
+      <span class="separator">:</span>
+
+      <div class="unit">
+        <span class="number" id="hours">00</span>
+        <span class="label">hours</span>
+      </div>
+
+      <span class="separator">:</span>
+
+      <div class="unit">
+        <span class="number" id="minutes">00</span>
+        <span class="label">minutes</span>
+      </div>
+
+      <span class="separator">:</span>
+
+      <div class="unit">
+        <span class="number" id="seconds">00</span>
+        <span class="label">seconds</span>
+      </div>
+
+      <span class="separator">:</span>
+
+      <div class="unit">
+        <span class="number" id="milliseconds">000</span>
+        <span class="label">ms</span>
+      </div>
+
+    </div>
+  </div>
+
+  <div id="redScreen"></div>
+
+  <script>
+    // Sunday, August 16, 2026 at exactly 9:00:00.000 AM Central Time.
+    // Central Time is CDT (UTC-5) on this date.
+    const targetTime = Date.UTC(
+      2026,
+      7,  // August
+      16,
+      14, // 9:00 AM CDT = 14:00 UTC
+      0,
+      0,
+      0
+    );
+
+    const daysEl = document.getElementById("days");
+    const hoursEl = document.getElementById("hours");
+    const minutesEl = document.getElementById("minutes");
+    const secondsEl = document.getElementById("seconds");
+    const millisecondsEl = document.getElementById("milliseconds");
+
+    let finished = false;
+    let timer;
+
+    function pad(number, digits) {
+      return String(number).padStart(digits, "0");
+    }
+
+    function finish() {
+      if (finished) return;
+
+      finished = true;
+
+      // Cover the entire screen in red forever.
+      document.body.classList.add("finished");
+
+      clearInterval(timer);
+    }
+
+    function updateCountdown() {
+      if (finished) return;
+
+      const now = Date.now();
+      let remaining = targetTime - now;
+
+      if (remaining <= 0) {
+        daysEl.textContent = "00";
+        hoursEl.textContent = "00";
+        minutesEl.textContent = "00";
+        secondsEl.textContent = "00";
+        millisecondsEl.textContent = "000";
+
+        finish();
+        return;
+      }
+
+      const days = Math.floor(remaining / 86400000);
+      remaining %= 86400000;
+
+      const hours = Math.floor(remaining / 3600000);
+      remaining %= 3600000;
+
+      const minutes = Math.floor(remaining / 60000);
+      remaining %= 60000;
+
+      const seconds = Math.floor(remaining / 1000);
+      const milliseconds = remaining % 1000;
+
+      daysEl.textContent = pad(days, 2);
+      hoursEl.textContent = pad(hours, 2);
+      minutesEl.textContent = pad(minutes, 2);
+      secondsEl.textContent = pad(seconds, 2);
+      millisecondsEl.textContent = pad(milliseconds, 3);
+    }
+
+    updateCountdown();
+
+    // Update frequently so milliseconds stay visually accurate.
+    timer = setInterval(updateCountdown, 10);
+  </script>
+
+</body>
+</html>
